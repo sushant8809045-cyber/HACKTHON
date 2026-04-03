@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+    <!-- hello -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Annadarpan - Smart Ration Distribution Portal with Aadhar verification, slot booking, and QR-based token system">
+    <title>Annadarpan — Smart Ration Distribution Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/vendor.css">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+    </div>
+
+    <!-- ==================== LANDING VIEW ==================== -->
+    <div id="landingView" class="view active">
+        <div class="landing-page">
+            <div class="bg-orb bg-orb-purple"></div>
+            <div class="bg-orb bg-orb-teal"></div>
+            
+            <nav class="l-navbar">
+                <div class="l-logo">🍚 Annadarpan</div>
+                <div class="l-nav-links">
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <button class="l-btn-primary" onclick="scrollToRoles()">Get Started</button>
+                </div>
+            </nav>
+
+            <div class="l-container">
+                <!-- HERO -->
+                <header class="l-hero">
+                    <div class="l-hero-content">
+                        <h1 class="l-hero-title">Smart AI-Powered <br><span class="highlight">Ration Distribution</span></h1>
+                        <p class="l-hero-subtitle">Eliminating queues, ensuring transparency, and delivering dignity to millions across India.</p>
+                        <div class="l-hero-actions">
+                            <button class="l-btn-primary" onclick="scrollToRoles()">Get Started</button>
+                            <button class="l-btn-secondary" onclick="scrollToSystem()">Explore System</button>
+                        </div>
+                        <div class="l-hero-stats">
+                            <div class="l-stat"><h2 class="counter-users">0</h2><p>Cr+ Beneficiaries</p></div>
+                            <div class="l-stat"><h2 class="counter-shops">0</h2><p>L+ Ration Shops</p></div>
+                            <div class="l-stat"><h2>Zero</h2><p>Queue System</p></div>
+                        </div>
+                    </div>
+                    <div class="l-hero-visual">
+                        <div class="sim-container">
+                            <div class="sim-node sim-user"><div class="icon">👨‍👩‍👧‍👦</div>User</div>
+                            <div class="sim-line sim-line-1"><div class="sim-line-active"></div></div>
+                            <div class="sim-node sim-slot"><div class="icon">🗓️</div>Slot</div>
+                            <div class="sim-line sim-line-2"><div class="sim-line-active"></div></div>
+                            <div class="sim-node sim-token"><div class="icon">📱</div>Token</div>
+                            <div class="sim-line sim-line-3"><div class="sim-line-active"></div></div>
+                            <div class="sim-node sim-vendor"><div class="icon">🏪</div>Vendor</div>
+                        </div>
+                        <div class="sim-queue">Live Queue: <span id="queueCount">12</span></div>
+                        <div class="sim-log">System running at 99.9% precision</div>
+                    </div>
+                </header>
+
+                <!-- PROBLEM vs SOLUTION -->
+                <section class="l-section" id="problem">
+                    <div class="l-split">
+                        <div class="l-split-box l-problem">
+                            <h3><span style="font-size:2rem;">📉</span> The Problem</h3>
+                            <ul class="l-list">
+                                <li>❌ Long unpredictable queues at ration shops</li>
+                                <li>❌ Uncertainty about stock availability</li>
+                                <li>❌ Multiple wasted trips by beneficiaries</li>
+                                <li>❌ Lack of transparent grievance systems</li>
+                            </ul>
+                        </div>
+                        <div class="l-split-box l-solution">
+                            <h3><span style="font-size:2rem;">🚀</span> Our Solution</h3>
+                            <ul class="l-list">
+                                <li>✅ Smart slot booking prevents crowding</li>
+                                <li>✅ Live inventory updates before leaving home</li>
+                                <li>✅ AI crowd prediction recommends best times</li>
+                                <li>✅ Secure QR verification kills physical tokens</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FEATURES -->
+                <section class="l-section" id="features">
+                    <div class="l-sec-header">
+                        <h2 class="l-sec-title">Next-Gen System Features</h2>
+                        <p class="l-sec-desc">A complete digital infrastructure for transparent public distribution</p>
+                    </div>
+                    <div class="l-features">
+                        <div class="l-feature-card">
+                            <div class="l-fc-icon">🧠</div>
+                            <h3 class="l-fc-title">AI Crowd Prediction</h3>
+                            <p class="l-fc-desc">Machine learning automatically calculates expected footfall and recommends the best slots.</p>
+                        </div>
+                        <div class="l-feature-card">
+                            <div class="l-fc-icon">📱</div>
+                            <h3 class="l-fc-title">QR Token System</h3>
+                            <p class="l-fc-desc">Tamper-proof digital tokens with offline QR verification for seamless ration collection.</p>
+                        </div>
+                        <div class="l-feature-card">
+                            <div class="l-fc-icon">📦</div>
+                            <h3 class="l-fc-title">Live Inventory</h3>
+                            <p class="l-fc-desc">Citizens check stock availability in real-time, completely eliminating wasted visits to shops.</p>
+                        </div>
+                        <div class="l-feature-card">
+                            <div class="l-fc-icon">📶</div>
+                            <h3 class="l-fc-title">Offline Mode</h3>
+                            <p class="l-fc-desc">Designed for rural areas. Tokens can be generated and verified even without internet.</p>
+                        </div>
+                        <div class="l-feature-card">
+                            <div class="l-fc-icon">🛡️</div>
+                            <h3 class="l-fc-title">Fraud Detection</h3>
+                            <p class="l-fc-desc">Automated sweeps detect duplicate active tokens and unusual distribution patterns.</p>
+                        </div>
+                        <div class="l-feature-card">
+                            <div class="l-fc-icon">📈</div>
+                            <h3 class="l-fc-title">Government AI Dash</h3>
+                            <p class="l-fc-desc">Real-time heatmaps, sentiment analysis of grievances, and national stock auditing.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HOW IT WORKS -->
+                <section class="l-section" id="how-it-works">
+                    <div class="l-sec-header">
+                        <h2 class="l-sec-title">How It Works</h2>
+                        <p class="l-sec-desc">4 simple steps to collect your monthly ration</p>
+                    </div>
+                    <div class="l-steps">
+                        <div class="l-step">
+                            <div class="l-step-num">1</div>
+                            <h4>Login securely</h4>
+                            <p>Verify via Aadhar and OTP</p>
+                        </div>
+                        <div class="l-step">
+                            <div class="l-step-num">2</div>
+                            <h4>Check Stock</h4>
+                            <p>Select vendor & check live items</p>
+                        </div>
+                        <div class="l-step">
+                            <div class="l-step-num">3</div>
+                            <h4>Book Slot</h4>
+                            <p>Get a digital QR Token instantly</p>
+                        </div>
+                        <div class="l-step">
+                            <div class="l-step-num">4</div>
+                            <h4>Collect</h4>
+                            <p>Scan QR at shop, zero waiting</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ENTRY / ROLES -->
+                <section class="l-section" id="entry-roles">
+                    <div class="l-sec-header">
+                        <h2 class="l-sec-title">Enter The Portal</h2>
+                        <p class="l-sec-desc">Select your role to view the live dashboard</p>
+                    </div>
+                    <div class="l-roles">
+                        <div class="l-role-card l-role-citizen" onclick="selectRole('citizen')">
+                            <div class="l-role-icon">👨‍👩‍👧‍👦</div>
+                            <h3>Citizen</h3>
+                            <p>View ration card, book slots, collect from nearby vendors.</p>
+                            <div class="l-role-btn">Enter Access →</div>
+                        </div>
+                        <div class="l-role-card l-role-vendor" onclick="selectRole('vendor')">
+                            <div class="l-role-icon">🏪</div>
+                            <h3>Vendor</h3>
+                            <p>Manage shop, verify QR tokens, and track real-time stock.</p>
+                            <div class="l-role-btn">Enter Access →</div>
+                        </div>
+                        <div class="l-role-card l-role-govt" onclick="selectRole('government')">
+                            <div class="l-role-icon">🏛️</div>
+                            <h3>Government</h3>
+                            <p>Monitor analytics, vendor heatmaps, and audit inventory.</p>
+                            <div class="l-role-btn">Enter Access →</div>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="l-footer">
+                    <p>Designed for Digital India Initiative • Built with HTML/JS/CSS + GSAP</p>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIN VIEW ==================== -->
+    <div id="loginView" class="view">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <button class="btn btn-ghost login-back" onclick="backToRoles()">← Back</button>
+                    <div class="logo-icon" id="loginRoleIcon">👨‍👩‍👧‍👦</div>
+                    <h1>Annadarpan</h1>
+                    <p class="subtitle" id="loginRoleLabel">Citizen Login</p>
+                </div>
+                <div class="login-body">
+                    <div class="input-group">
+                        <label for="aadharInput">Aadhar Number</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🪪</span>
+                            <input type="text" id="aadharInput" maxlength="12"
+                                placeholder="Enter 12-digit Aadhar number" autocomplete="off">
+                        </div>
+                    </div>
+                    <button id="sendOtpBtn" class="btn btn-primary btn-full">Send OTP</button>
+
+                    <div id="otpSection" class="otp-section hidden">
+                        <div class="input-group">
+                            <label for="otpInput">One-Time Password</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔐</span>
+                                <input type="text" id="otpInput" maxlength="6" placeholder="Enter 6-digit OTP"
+                                    autocomplete="off">
+                            </div>
+                        </div>
+                        <p id="otpHint" class="otp-hint"></p>
+                        <button id="verifyOtpBtn" class="btn btn-success btn-full">Verify & Login</button>
+                    </div>
+
+                    <div id="message" class="message hidden"></div>
+                </div>
+                <div class="login-footer">
+                    <p>Powered by <strong>Government of India</strong> • PDS Digital Initiative</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <div id="dashboardView" class="view">
+        <nav class="topbar">
+            <div class="topbar-left">
+                <span class="nav-logo">🍚</span>
+                <span class="nav-title">Annadarpan</span>
+            </div>
+            <div class="topbar-right">
+                <span class="user-badge" id="displayAadhar"></span>
+                <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- STEP 1: Ration Card & Members -->
+            <div id="step1" class="step active">
+                <div class="step-header">
+                    <div class="step-indicator"><span class="step-num">1</span> Ration Card & Family</div>
+                    <div class="step-progress">
+                        <div class="progress-bar" style="width:25%"></div>
+                    </div>
+                </div>
+
+                <div class="card-info-grid">
+                    <div class="info-card glass">
+                        <div class="info-label">Card Number</div>
+                        <div class="info-value" id="cardNumber">—</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Category</div>
+                        <div class="info-value" id="cardCategory">—</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Cardholder</div>
+                        <div class="info-value" id="cardHolder">—</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Family Size</div>
+                        <div class="info-value" id="familySize">—</div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">📦 Monthly Quota</h3>
+                <div id="monthlyQuotaGrid" class="quota-grid"></div>
+
+                <h3 class="section-title">👨‍👩‍👧‍👦 Select Family Members for Collection</h3>
+                <div id="membersGrid" class="members-grid"></div>
+
+                <button class="btn btn-primary btn-lg" onclick="proceedToVendors()">Proceed to Vendor Selection
+                    →</button>
+            </div>
+
+            <!-- STEP 2: Vendor Selection -->
+            <div id="step2" class="step">
+                <div class="step-header">
+                    <div class="step-indicator"><span class="step-num">2</span> Choose Vendor</div>
+                    <div class="step-progress">
+                        <div class="progress-bar" style="width:50%"></div>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-ghost" onclick="backToStep1()">← Back to Family</button>
+                <div id="vendorsList" class="vendors-list"></div>
+            </div>
+
+            <!-- STEP 3: Slot & Stock -->
+            <div id="step3" class="step">
+                <div class="step-header">
+                    <div class="step-indicator"><span class="step-num">3</span> Select Slot</div>
+                    <div class="step-progress">
+                        <div class="progress-bar" style="width:75%"></div>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-ghost" onclick="backToVendors()">← Back to Vendors</button>
+
+                <div class="vendor-detail-card glass">
+                    <h3 id="vendorDetailName"></h3>
+                    <p id="vendorDetailAddress"></p>
+                </div>
+
+                <h3 class="section-title">📊 Current Stock</h3>
+                <div id="stockGrid" class="stock-grid"></div>
+
+                <h3 class="section-title">🗓️ Available Slots</h3>
+                <div id="slotsGrid" class="slots-grid"></div>
+
+                <button class="btn btn-primary btn-lg" onclick="bookSlot()">Book This Slot ✓</button>
+            </div>
+
+            <!-- STEP 4: Confirmation & QR -->
+            <div id="step4" class="step">
+                <div class="step-header">
+                    <div class="step-indicator"><span class="step-num">4</span> Booking Confirmed</div>
+                    <div class="step-progress">
+                        <div class="progress-bar" style="width:100%"></div>
+                    </div>
+                </div>
+
+                <div class="confirmation-card glass">
+                    <div class="confirm-icon">✅</div>
+                    <h2>Booking Confirmed!</h2>
+                    <div class="booking-details">
+                        <div class="detail-row"><span>Token:</span><strong id="bookingToken"></strong></div>
+                        <div class="detail-row"><span>Vendor:</span><strong id="bookingVendor"></strong></div>
+                        <div class="detail-row"><span>Date & Time:</span><strong id="bookingDateTime"></strong></div>
+                        <div class="detail-row"><span>Members:</span><strong id="bookingMembers"></strong></div>
+                        <div class="detail-row"><span>Items:</span><strong id="bookingItems"></strong></div>
+                    </div>
+                    <div id="qrCodeContainer" class="qr-container"></div>
+                    <p class="qr-hint">Show this QR code at the vendor for verification</p>
+                </div>
+
+                <!-- Payment Section -->
+                <div class="payment-section glass">
+                    <h3 class="section-title">💳 Payment</h3>
+                    <div class="payment-options">
+                        <div class="payment-card" onclick="selectPayment(this,'online')">
+                            <span class="pay-icon">🌐</span><span>Pay Online</span>
+                        </div>
+                        <div class="payment-card" onclick="selectPayment(this,'offline')">
+                            <span class="pay-icon">🏪</span><span>Pay at Shop</span>
+                        </div>
+                        <div class="payment-card" onclick="selectPayment(this,'free')">
+                            <span class="pay-icon">🆓</span><span>BPL / Free</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-success btn-lg" onclick="processPayment()">Complete Payment</button>
+                </div>
+
+                <!-- Feedback Section -->
+                <div class="feedback-section glass">
+                    <h3 class="section-title">⭐ Rate Your Experience</h3>
+                    <div class="stars-container" id="starsContainer">
+                        <span class="star" onclick="setRating(1)">★</span>
+                        <span class="star" onclick="setRating(2)">★</span>
+                        <span class="star" onclick="setRating(3)">★</span>
+                        <span class="star" onclick="setRating(4)">★</span>
+                        <span class="star" onclick="setRating(5)">★</span>
+                    </div>
+                    <textarea id="feedbackText" placeholder="Share your experience (min 10 characters)..."
+                        rows="3"></textarea>
+                    <button class="btn btn-primary" onclick="submitFeedback()">Submit Feedback</button>
+                </div>
+
+                <button class="btn btn-outline btn-lg" onclick="newBooking()">📋 New Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VENDOR DASHBOARD VIEW ==================== -->
+    <div id="vendorDashView" class="view">
+        <nav class="topbar">
+            <div class="topbar-left">
+                <span class="nav-logo">🏪</span>
+                <span class="nav-title">Annadarpan — Vendor</span>
+            </div>
+            <div class="topbar-right">
+                <span class="user-badge vendor-badge">Vendor Portal</span>
+                <button class="btn btn-sm btn-outline" onclick="logoutToRoles()">Logout</button>
+            </div>
+        </nav>
+        <div class="dashboard-container">
+            <div class="step active">
+                <div class="step-header">
+                    <div class="step-indicator"><span class="step-num">🏪</span> Vendor Dashboard</div>
+                </div>
+                <div class="card-info-grid">
+                    <div class="info-card glass">
+                        <div class="info-label">Shop Name</div>
+                        <div class="info-value">Sharma Fair Price Shop</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">License No</div>
+                        <div class="info-value">FPS-KA-2024-1187</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Today's Tokens</div>
+                        <div class="info-value" style="color:#55efc4">24 Served</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Pending</div>
+                        <div class="info-value" style="color:#fdcb6e">8 Remaining</div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">📦 Current Inventory</h3>
+                <div class="stock-grid" id="vendorStockGrid"></div>
+
+                <h3 class="section-title">🔍 Scan & Verify Token</h3>
+                <div class="scan-section glass">
+                    <div class="scan-area">
+                        <div class="scan-icon">📷</div>
+                        <p>Point camera at citizen's QR code</p>
+                        <button class="btn btn-primary" onclick="simulateScan()">Simulate QR Scan</button>
+                    </div>
+                </div>
+
+                <h3 class="section-title">📋 Today's Distribution Log</h3>
+                <div class="dist-log glass">
+                    <div class="log-row log-header">
+                        <span>Time</span><span>Token</span><span>Members</span><span>Status</span></div>
+                    <div class="log-row"><span>9:15 AM</span><span>TKN-A3F2</span><span>3</span><span
+                            class="status-done">✅ Done</span></div>
+                    <div class="log-row"><span>9:42 AM</span><span>TKN-B7C1</span><span>5</span><span
+                            class="status-done">✅ Done</span></div>
+                    <div class="log-row"><span>10:05 AM</span><span>TKN-D9E4</span><span>2</span><span
+                            class="status-done">✅ Done</span></div>
+                    <div class="log-row"><span>10:30 AM</span><span>TKN-F1G8</span><span>4</span><span
+                            class="status-pending">⏳ Pending</span></div>
+                    <div class="log-row"><span>11:00 AM</span><span>TKN-H2J5</span><span>6</span><span
+                            class="status-pending">⏳ Pending</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GOVERNMENT DASHBOARD VIEW ==================== -->
+    <div id="govtDashView" class="view">
+        <nav class="topbar topbar-govt">
+            <div class="topbar-left">
+                <span class="nav-logo">🏛️</span>
+                <span class="nav-title">Annadarpan — Admin</span>
+            </div>
+            <div class="topbar-right">
+                <span class="user-badge govt-badge">Government Portal</span>
+                <button class="btn btn-sm btn-outline" onclick="logoutToRoles()">Logout</button>
+            </div>
+        </nav>
+        <div class="dashboard-container">
+            <div class="step active">
+                <div class="step-header">
+                    <div class="step-indicator"><span class="step-num">🏛️</span> Government Overview</div>
+                </div>
+
+                <div class="card-info-grid">
+                    <div class="info-card glass">
+                        <div class="info-label">Total Beneficiaries</div>
+                        <div class="info-value" style="color:#6c5ce7">2,48,531</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Active Vendors</div>
+                        <div class="info-value" style="color:#55efc4">1,247</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Monthly Distribution</div>
+                        <div class="info-value" style="color:#fdcb6e">89.3%</div>
+                    </div>
+                    <div class="info-card glass">
+                        <div class="info-label">Grievances</div>
+                        <div class="info-value" style="color:#e17055">142 Open</div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">📈 Distribution Analytics</h3>
+                <div class="analytics-grid">
+                    <div class="analytics-card glass">
+                        <h4>District Performance</h4>
+                        <div class="bar-chart">
+                            <div class="bar-row"><span>Bangalore Urban</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:94%;background:var(--success)"></div>
+                                </div><span>94%</span>
+                            </div>
+                            <div class="bar-row"><span>Bangalore Rural</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:87%;background:var(--accent-teal)"></div>
+                                </div><span>87%</span>
+                            </div>
+                            <div class="bar-row"><span>Mysore</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:91%;background:var(--primary)"></div>
+                                </div><span>91%</span>
+                            </div>
+                            <div class="bar-row"><span>Hubli-Dharwad</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:78%;background:var(--warning)"></div>
+                                </div><span>78%</span>
+                            </div>
+                            <div class="bar-row"><span>Mangalore</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:82%;background:var(--accent-pink)"></div>
+                                </div><span>82%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card glass">
+                        <h4>Category Breakdown</h4>
+                        <div class="donut-stats">
+                            <div class="stat-pill"><span class="stat-dot" style="background:#6c5ce7"></span>APL —
+                                1,42,318</div>
+                            <div class="stat-pill"><span class="stat-dot" style="background:#00b894"></span>BPL — 78,456
+                            </div>
+                            <div class="stat-pill"><span class="stat-dot" style="background:#fdcb6e"></span>AAY — 22,891
+                            </div>
+                            <div class="stat-pill"><span class="stat-dot" style="background:#e17055"></span>PHH — 4,866
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">🏪 Vendor Oversight</h3>
+                <div class="dist-log glass">
+                    <div class="log-row log-header">
+                        <span>Vendor</span><span>District</span><span>Compliance</span><span>Status</span></div>
+                    <div class="log-row"><span>Sharma FPS</span><span>Jayanagar</span><span>98%</span><span
+                            class="status-done">✅ Active</span></div>
+                    <div class="log-row"><span>Gupta Depot</span><span>Koramangala</span><span>85%</span><span
+                            class="status-done">✅ Active</span></div>
+                    <div class="log-row"><span>Patel Outlet</span><span>Indiranagar</span><span>72%</span><span
+                            style="color:var(--warning)">⚠️ Review</span></div>
+                    <div class="log-row"><span>Reddy Centre</span><span>BTM Layout</span><span>45%</span><span
+                            style="color:var(--danger)">🚫 Flagged</span></div>
+                </div>
+
+                <h3 class="section-title">📢 Recent Grievances</h3>
+                <div class="dist-log glass">
+                    <div class="log-row log-header">
+                        <span>Date</span><span>Citizen</span><span>Issue</span><span>Status</span></div>
+                    <div class="log-row"><span>02 Apr</span><span>Aadhar ...7012</span><span>Short weight
+                            rice</span><span class="status-pending">🔍 Investigating</span></div>
+                    <div class="log-row"><span>01 Apr</span><span>Aadhar ...1098</span><span>Vendor closed during
+                            slot</span><span class="status-done">✅ Resolved</span></div>
+                    <div class="log-row"><span>31 Mar</span><span>Aadhar ...4523</span><span>Expired goods
+                            distributed</span><span style="color:var(--danger)">🚨 Escalated</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/vendor.js"></script>
+    <script src="js/landing.js"></script>
+</body>
+
+</html>
