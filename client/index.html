@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-    <!-- hello -->
+
 
 <head>
     <meta charset="UTF-8">
@@ -209,22 +209,58 @@
         <div class="login-container">
             <div class="login-card">
                 <div class="login-header">
-                    <button class="btn btn-ghost login-back" onclick="backToRoles()">← Back</button>
+                    <button class="btn btn-ghost login-back" onclick="backToRoles()">← Choose Role</button>
                     <div class="logo-icon" id="loginRoleIcon">👨‍👩‍👧‍👦</div>
                     <h1>Annadarpan</h1>
                     <p class="subtitle" id="loginRoleLabel">Citizen Login</p>
                 </div>
                 <div class="login-body">
-                    <div class="input-group">
-                        <label for="aadharInput">Aadhar Number</label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">🪪</span>
-                            <input type="text" id="aadharInput" maxlength="12"
-                                placeholder="Enter 12-digit Aadhar number" autocomplete="off">
+                    
+                    <!-- CITIZEN FIELDS -->
+                    <div id="citizenLoginFields" class="login-fields">
+                        <div class="input-group">
+                            <label for="aadharInput">Aadhar Number</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🪪</span>
+                                <input type="text" id="aadharInput" maxlength="12"
+                                    placeholder="Enter 12-digit Aadhar number" autocomplete="off">
+                            </div>
                         </div>
+                        <button id="sendOtpBtn" class="btn btn-primary btn-full">Send OTP</button>
                     </div>
-                    <button id="sendOtpBtn" class="btn btn-primary btn-full">Send OTP</button>
 
+                    <!-- VENDOR FIELDS -->
+                    <div id="vendorLoginFields" class="login-fields hidden">
+                        <div class="input-group">
+                            <label for="vendorIdInput">Vendor ID</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🏪</span>
+                                <input type="text" id="vendorIdInput" placeholder="Enter Vendor ID (e.g. FPS-KA-001)" autocomplete="off">
+                            </div>
+                        </div>
+                        <button id="sendVendorOtpBtn" class="btn btn-primary btn-full" onclick="sendVendorOtp()">Send OTP</button>
+                    </div>
+
+                    <!-- GOVT FIELDS -->
+                    <div id="govtLoginFields" class="login-fields hidden">
+                        <div class="input-group">
+                            <label for="govtIdInput">Admin ID</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🏛️</span>
+                                <input type="text" id="govtIdInput" placeholder="Enter Admin ID" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="govtOtpInput">Admin Pin</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔐</span>
+                                <input type="password" id="govtOtpInput" placeholder="Enter Admin Pin" autocomplete="off">
+                            </div>
+                        </div>
+                        <button id="govtLoginBtn" class="btn btn-primary btn-full" onclick="validateGovtLogin()">Access Dashboard</button>
+                    </div>
+
+                    <!-- SHARED OTP SECTION -->
                     <div id="otpSection" class="otp-section hidden">
                         <div class="input-group">
                             <label for="otpInput">One-Time Password</label>
@@ -240,9 +276,6 @@
 
                     <div id="message" class="message hidden"></div>
                 </div>
-                <div class="login-footer">
-                    <p>Powered by <strong>Government of India</strong> • PDS Digital Initiative</p>
-                </div>
             </div>
         </div>
     </div>
@@ -253,9 +286,25 @@
             <div class="topbar-left">
                 <span class="nav-logo">🍚</span>
                 <span class="nav-title">Annadarpan</span>
+                <span class="live-indicator"><span class="live-dot"></span> Live — Real-time Updates</span>
             </div>
             <div class="topbar-right">
                 <span class="user-badge" id="displayAadhar"></span>
+                <div class="notif-wrapper" id="citizenNotifWrapper">
+                    <button class="notif-bell" onclick="toggleNotifPanel('citizen')" aria-label="Notifications">
+                        🔔
+                        <span class="notif-badge" id="citizenNotifBadge">0</span>
+                    </button>
+                    <div class="notif-panel" id="citizenNotifPanel">
+                        <div class="notif-panel-header">
+                            <h4>🔔 Notifications</h4>
+                            <button class="notif-clear-btn" onclick="clearNotifications('citizen')">Clear All</button>
+                        </div>
+                        <div class="notif-list" id="citizenNotifList">
+                            <div class="notif-empty">No notifications yet</div>
+                        </div>
+                    </div>
+                </div>
                 <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
             </div>
         </nav>
@@ -344,6 +393,29 @@
                     </div>
                 </div>
 
+                <!-- Token Status Tracker -->
+                <div class="token-tracker" id="tokenTracker">
+                    <div class="tt-step">
+                        <div class="tt-dot done">✓</div>
+                        <div class="tt-label done">Booked</div>
+                    </div>
+                    <div class="tt-line done"></div>
+                    <div class="tt-step">
+                        <div class="tt-dot active">⏳</div>
+                        <div class="tt-label active">Pending</div>
+                    </div>
+                    <div class="tt-line"></div>
+                    <div class="tt-step">
+                        <div class="tt-dot">🔄</div>
+                        <div class="tt-label">Serving</div>
+                    </div>
+                    <div class="tt-line"></div>
+                    <div class="tt-step">
+                        <div class="tt-dot">✅</div>
+                        <div class="tt-label">Completed</div>
+                    </div>
+                </div>
+
                 <div class="confirmation-card glass">
                     <div class="confirm-icon">✅</div>
                     <h2>Booking Confirmed!</h2>
@@ -387,6 +459,7 @@
                     </div>
                     <textarea id="feedbackText" placeholder="Share your experience (min 10 characters)..."
                         rows="3"></textarea>
+                    <div id="sentimentPreview" style="margin: 12px 0; min-height: 28px;"></div>
                     <button class="btn btn-primary" onclick="submitFeedback()">Submit Feedback</button>
                 </div>
 
@@ -399,64 +472,156 @@
     <div id="vendorDashView" class="view">
         <nav class="topbar">
             <div class="topbar-left">
-                <span class="nav-logo">🏪</span>
-                <span class="nav-title">Annadarpan — Vendor</span>
+                <span class="nav-logo">📦</span>
+                <span class="nav-title">Smart FPS Vendor</span>
+                <span class="live-indicator"><span class="live-dot"></span> Live — Real-time Queue</span>
             </div>
             <div class="topbar-right">
-                <span class="user-badge vendor-badge">Vendor Portal</span>
-                <button class="btn btn-sm btn-outline" onclick="logoutToRoles()">Logout</button>
+                <span class="user-badge vendor-badge" id="vdShopNameHeader">FPS Name</span>
+                <div class="notif-wrapper" id="vendorNotifWrapper">
+                    <button class="notif-bell notif-bell-vendor" onclick="toggleNotifPanel('vendor')" aria-label="Notifications">
+                        🔔
+                        <span class="notif-badge notif-badge-vendor" id="vendorNotifBadge">0</span>
+                    </button>
+                    <div class="notif-panel" id="vendorNotifPanel">
+                        <div class="notif-panel-header notif-header-vendor">
+                            <h4>🔔 Vendor Alerts</h4>
+                            <button class="notif-clear-btn" onclick="clearNotifications('vendor')">Clear All</button>
+                        </div>
+                        <div class="notif-list" id="vendorNotifList">
+                            <div class="notif-empty">No notifications yet</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="vendorLogout()">Logout</button>
             </div>
         </nav>
+        
+        <div class="vd-tabs-nav">
+            <button class="vd-nav-btn active" data-vtab="queue" onclick="switchVendorTab('queue')">📋 Token Queue</button>
+            <button class="vd-nav-btn" data-vtab="stock" onclick="switchVendorTab('stock')">📦 Stock & AI</button>
+            <button class="vd-nav-btn" data-vtab="delay" onclick="switchVendorTab('delay')">⚠️ Report Delay</button>
+            <button class="vd-nav-btn" data-vtab="feedback" onclick="switchVendorTab('feedback')">📝 Monthly Feedback</button>
+        </div>
+
         <div class="dashboard-container">
-            <div class="step active">
-                <div class="step-header">
-                    <div class="step-indicator"><span class="step-num">🏪</span> Vendor Dashboard</div>
+            <!-- TAB: QUEUE -->
+            <div id="vdTab_queue" class="vd-tab active">
+                <div id="vdNowServing" class="now-serving-banner idle"></div>
+                <div class="queue-stats">
+                    <div class="qs-card"><div class="qs-value" id="vdStatPending">0</div><div class="qs-label">Pending</div></div>
+                    <div class="qs-card qs-serving"><div class="qs-value" id="vdStatServing">0</div><div class="qs-label">Serving</div></div>
+                    <div class="qs-card qs-done"><div class="qs-value" id="vdStatCompleted">0</div><div class="qs-label">Done</div></div>
+                    <div class="qs-card qs-total"><div class="qs-value" id="vdStatTotal">0</div><div class="qs-label">Total</div></div>
                 </div>
-                <div class="card-info-grid">
-                    <div class="info-card glass">
-                        <div class="info-label">Shop Name</div>
-                        <div class="info-value">Sharma Fair Price Shop</div>
-                    </div>
-                    <div class="info-card glass">
-                        <div class="info-label">License No</div>
-                        <div class="info-value">FPS-KA-2024-1187</div>
-                    </div>
-                    <div class="info-card glass">
-                        <div class="info-label">Today's Tokens</div>
-                        <div class="info-value" style="color:#55efc4">24 Served</div>
-                    </div>
-                    <div class="info-card glass">
-                        <div class="info-label">Pending</div>
-                        <div class="info-value" style="color:#fdcb6e">8 Remaining</div>
-                    </div>
+                
+                <h3 class="section-title">Token Queue</h3>
+                <div id="vdQueueList"></div>
+
+                <div class="served-section" style="margin-top:24px;">
+                    <h4>Recently Served</h4>
+                    <div class="glass" id="vdServedList"></div>
                 </div>
+            </div>
 
-                <h3 class="section-title">📦 Current Inventory</h3>
-                <div class="stock-grid" id="vendorStockGrid"></div>
+            <!-- TAB: STOCK -->
+            <div id="vdTab_stock" class="vd-tab">
+                <h3 class="section-title">Live Inventory</h3>
+                <div class="vd-stock-grid" id="vdStockGrid"></div>
 
-                <h3 class="section-title">🔍 Scan & Verify Token</h3>
-                <div class="scan-section glass">
-                    <div class="scan-area">
-                        <div class="scan-icon">📷</div>
-                        <p>Point camera at citizen's QR code</p>
-                        <button class="btn btn-primary" onclick="simulateScan()">Simulate QR Scan</button>
+                <div class="stock-add-form">
+                    <div class="input-group">
+                        <label>Item</label>
+                        <select id="vdAddStockItem">
+                            <option value="rice">Rice (kg)</option>
+                            <option value="wheat">Wheat (kg)</option>
+                            <option value="sugar">Sugar (kg)</option>
+                            <option value="salt">Salt (kg)</option>
+                            <option value="oil">Oil (L)</option>
+                            <option value="kerosene">Kerosene (L)</option>
+                        </select>
                     </div>
+                    <div class="input-group">
+                        <label>Quantity</label>
+                        <input type="number" id="vdAddStockQty" placeholder="e.g. 100">
+                    </div>
+                    <button class="btn btn-primary" onclick="addStockItem()">Add Stock</button>
                 </div>
+                
+                <h3 class="section-title">AI & Alerts</h3>
+                <div id="vdStockAlerts"></div>
+                <div id="vdAIPanel" class="vd-ai-panel" style="margin-top:16px;"></div>
+            </div>
 
-                <h3 class="section-title">📋 Today's Distribution Log</h3>
-                <div class="dist-log glass">
-                    <div class="log-row log-header">
-                        <span>Time</span><span>Token</span><span>Members</span><span>Status</span></div>
-                    <div class="log-row"><span>9:15 AM</span><span>TKN-A3F2</span><span>3</span><span
-                            class="status-done">✅ Done</span></div>
-                    <div class="log-row"><span>9:42 AM</span><span>TKN-B7C1</span><span>5</span><span
-                            class="status-done">✅ Done</span></div>
-                    <div class="log-row"><span>10:05 AM</span><span>TKN-D9E4</span><span>2</span><span
-                            class="status-done">✅ Done</span></div>
-                    <div class="log-row"><span>10:30 AM</span><span>TKN-F1G8</span><span>4</span><span
-                            class="status-pending">⏳ Pending</span></div>
-                    <div class="log-row"><span>11:00 AM</span><span>TKN-H2J5</span><span>6</span><span
-                            class="status-pending">⏳ Pending</span></div>
+            <!-- TAB: DELAY (NEW) -->
+            <div id="vdTab_delay" class="vd-tab">
+                <h3 class="section-title">⚠️ Report Operational Delay</h3>
+                <p style="color:var(--text-dim); margin-bottom:20px;">Use this to automatically notify waiting citizens if your shop is delayed.</p>
+                
+                <div class="glass" style="padding:24px; max-width:600px;">
+                    <div class="input-group">
+                        <label>Expected Delay Duration</label>
+                        <select id="vdDelayDuration" style="width:100%; padding:10px; border-radius:6px; border:1px solid #d1d5db;">
+                            <option value="15">15 Minutes</option>
+                            <option value="30">30 Minutes</option>
+                            <option value="60">1 Hour</option>
+                            <option value="120">2 Hours</option>
+                            <option value="closed">Closed for the day</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Reason</label>
+                        <select id="vdDelayReason" style="width:100%; padding:10px; border-radius:6px; border:1px solid #d1d5db;">
+                            <option value="stock">Awaiting Stock Arrival</option>
+                            <option value="technical">Technical/Server Issue</option>
+                            <option value="staff">Staff Shortage</option>
+                            <option value="emergency">Emergency Closure</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Additional Message (Optional)</label>
+                        <textarea id="vdDelayMessage" rows="3" style="width:100%; padding:10px; border-radius:6px; border:1px solid #d1d5db; resize:vertical;"></textarea>
+                    </div>
+                    <button class="btn btn-warning" onclick="reportDelay()">Broadcast Delay to Citizens</button>
+                </div>
+            </div>
+
+            <!-- TAB: FEEDBACK -->
+            <div id="vdTab_feedback" class="vd-tab">
+                <h3 class="section-title">📝 Monthly Govt Feedback</h3>
+                <div class="vd-feedback-grid">
+                    <div class="glass fb-form">
+                        <div class="input-group">
+                            <label>Reporting Month</label>
+                            <input type="month" id="vdFbMonth" style="width:100%; padding:10px;">
+                        </div>
+                        <div class="input-group">
+                            <label>Stock Arrival Status</label>
+                            <select id="vdFbStatus">
+                                <option value="on_time">On Time</option>
+                                <option value="delayed_1_3">Delayed (1-3 Days)</option>
+                                <option value="delayed_more">Delayed (>3 Days)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Items with Shortage</label>
+                            <div class="fb-checkboxes">
+                                <label class="fb-check-label"><input type="checkbox" class="fb-checkbox" value="rice"> Rice</label>
+                                <label class="fb-check-label"><input type="checkbox" class="fb-checkbox" value="wheat"> Wheat</label>
+                                <label class="fb-check-label"><input type="checkbox" class="fb-checkbox" value="oil"> Oil</label>
+                                <label class="fb-check-label"><input type="checkbox" class="fb-checkbox" value="sugar"> Sugar</label>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Comments / Issues</label>
+                            <textarea id="vdFbComments" placeholder="Enter details..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="submitVendorFeedback()">Submit Feedback</button>
+                    </div>
+                    <div class="glass daily-summary-card">
+                        <h4>Today's Summary & Audit</h4>
+                        <div id="vdDailySummary" style="margin-top:16px;"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -467,116 +632,105 @@
         <nav class="topbar topbar-govt">
             <div class="topbar-left">
                 <span class="nav-logo">🏛️</span>
-                <span class="nav-title">Annadarpan — Admin</span>
+                <span class="nav-title">Smart PDS Govt Portal</span>
+                <span class="live-indicator"><span class="live-dot"></span> Live — National Dashboard</span>
             </div>
             <div class="topbar-right">
-                <span class="user-badge govt-badge">Government Portal</span>
+                <span class="user-badge govt-badge">Admin Access</span>
+                <div class="notif-wrapper" id="govtNotifWrapper">
+                    <button class="notif-bell notif-bell-govt" onclick="toggleNotifPanel('govt')" aria-label="Notifications">
+                        🔔
+                        <span class="notif-badge notif-badge-govt" id="govtNotifBadge">0</span>
+                    </button>
+                    <div class="notif-panel" id="govtNotifPanel">
+                        <div class="notif-panel-header notif-header-govt">
+                            <h4>🔔 Government Alerts</h4>
+                            <button class="notif-clear-btn" onclick="clearNotifications('govt')">Clear All</button>
+                        </div>
+                        <div class="notif-list" id="govtNotifList">
+                            <div class="notif-empty">No notifications yet</div>
+                        </div>
+                    </div>
+                </div>
                 <button class="btn btn-sm btn-outline" onclick="logoutToRoles()">Logout</button>
             </div>
         </nav>
+        
+        <div class="vd-tabs-nav" style="border-bottom-color: rgba(243,156,18,0.2);">
+            <button class="vd-nav-btn active" data-gtab="pds" onclick="switchGovtTab('pds')">📋 PDS Systems</button>
+            <button class="vd-nav-btn" data-gtab="beneficiaries" onclick="switchGovtTab('beneficiaries')">👥 Beneficiaries</button>
+            <button class="vd-nav-btn" data-gtab="analytics" onclick="switchGovtTab('analytics')">📊 Analytics</button>
+            <button class="vd-nav-btn" data-gtab="alerts" onclick="switchGovtTab('alerts')">🔔 Alerts</button>
+        </div>
+
         <div class="dashboard-container">
-            <div class="step active">
-                <div class="step-header">
-                    <div class="step-indicator"><span class="step-num">🏛️</span> Government Overview</div>
+            <div class="card-info-grid" style="margin-bottom:24px;">
+                <div class="info-card glass">
+                    <div class="info-label">Total Shops</div>
+                    <div class="info-value" id="govtStatShops">645</div>
                 </div>
-
-                <div class="card-info-grid">
-                    <div class="info-card glass">
-                        <div class="info-label">Total Beneficiaries</div>
-                        <div class="info-value" style="color:#6c5ce7">2,48,531</div>
-                    </div>
-                    <div class="info-card glass">
-                        <div class="info-label">Active Vendors</div>
-                        <div class="info-value" style="color:#55efc4">1,247</div>
-                    </div>
-                    <div class="info-card glass">
-                        <div class="info-label">Monthly Distribution</div>
-                        <div class="info-value" style="color:#fdcb6e">89.3%</div>
-                    </div>
-                    <div class="info-card glass">
-                        <div class="info-label">Grievances</div>
-                        <div class="info-value" style="color:#e17055">142 Open</div>
-                    </div>
+                <div class="info-card glass">
+                    <div class="info-label">Ration Cards</div>
+                    <div class="info-value" id="govtStatCards">2,38,000</div>
                 </div>
-
-                <h3 class="section-title">📈 Distribution Analytics</h3>
-                <div class="analytics-grid">
-                    <div class="analytics-card glass">
-                        <h4>District Performance</h4>
-                        <div class="bar-chart">
-                            <div class="bar-row"><span>Bangalore Urban</span>
-                                <div class="bar-track">
-                                    <div class="bar-fill" style="width:94%;background:var(--success)"></div>
-                                </div><span>94%</span>
-                            </div>
-                            <div class="bar-row"><span>Bangalore Rural</span>
-                                <div class="bar-track">
-                                    <div class="bar-fill" style="width:87%;background:var(--accent-teal)"></div>
-                                </div><span>87%</span>
-                            </div>
-                            <div class="bar-row"><span>Mysore</span>
-                                <div class="bar-track">
-                                    <div class="bar-fill" style="width:91%;background:var(--primary)"></div>
-                                </div><span>91%</span>
-                            </div>
-                            <div class="bar-row"><span>Hubli-Dharwad</span>
-                                <div class="bar-track">
-                                    <div class="bar-fill" style="width:78%;background:var(--warning)"></div>
-                                </div><span>78%</span>
-                            </div>
-                            <div class="bar-row"><span>Mangalore</span>
-                                <div class="bar-track">
-                                    <div class="bar-fill" style="width:82%;background:var(--accent-pink)"></div>
-                                </div><span>82%</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="analytics-card glass">
-                        <h4>Category Breakdown</h4>
-                        <div class="donut-stats">
-                            <div class="stat-pill"><span class="stat-dot" style="background:#6c5ce7"></span>APL —
-                                1,42,318</div>
-                            <div class="stat-pill"><span class="stat-dot" style="background:#00b894"></span>BPL — 78,456
-                            </div>
-                            <div class="stat-pill"><span class="stat-dot" style="background:#fdcb6e"></span>AAY — 22,891
-                            </div>
-                            <div class="stat-pill"><span class="stat-dot" style="background:#e17055"></span>PHH — 4,866
-                            </div>
-                        </div>
-                    </div>
+                <div class="info-card glass">
+                    <div class="info-label">Units Distributed</div>
+                    <div class="info-value" id="govtStatDist">17,700</div>
                 </div>
-
-                <h3 class="section-title">🏪 Vendor Oversight</h3>
-                <div class="dist-log glass">
-                    <div class="log-row log-header">
-                        <span>Vendor</span><span>District</span><span>Compliance</span><span>Status</span></div>
-                    <div class="log-row"><span>Sharma FPS</span><span>Jayanagar</span><span>98%</span><span
-                            class="status-done">✅ Active</span></div>
-                    <div class="log-row"><span>Gupta Depot</span><span>Koramangala</span><span>85%</span><span
-                            class="status-done">✅ Active</span></div>
-                    <div class="log-row"><span>Patel Outlet</span><span>Indiranagar</span><span>72%</span><span
-                            style="color:var(--warning)">⚠️ Review</span></div>
-                    <div class="log-row"><span>Reddy Centre</span><span>BTM Layout</span><span>45%</span><span
-                            style="color:var(--danger)">🚫 Flagged</span></div>
-                </div>
-
-                <h3 class="section-title">📢 Recent Grievances</h3>
-                <div class="dist-log glass">
-                    <div class="log-row log-header">
-                        <span>Date</span><span>Citizen</span><span>Issue</span><span>Status</span></div>
-                    <div class="log-row"><span>02 Apr</span><span>Aadhar ...7012</span><span>Short weight
-                            rice</span><span class="status-pending">🔍 Investigating</span></div>
-                    <div class="log-row"><span>01 Apr</span><span>Aadhar ...1098</span><span>Vendor closed during
-                            slot</span><span class="status-done">✅ Resolved</span></div>
-                    <div class="log-row"><span>31 Mar</span><span>Aadhar ...4523</span><span>Expired goods
-                            distributed</span><span style="color:var(--danger)">🚨 Escalated</span></div>
+                <div class="info-card glass">
+                    <div class="info-label">Remaining Stock</div>
+                    <div class="info-value" id="govtStatRem">9,300</div>
                 </div>
             </div>
+
+            <!-- TAB: PDS SYSTEMS -->
+            <div id="gTab_pds" class="vd-tab active">
+                <h3 class="section-title">Punjab District PDS Status</h3>
+                <div class="dist-log glass" id="govtPdsTable">
+                    <!-- JS fills this -->
+                </div>
+            </div>
+
+            <!-- TAB: BENEFICIARIES -->
+            <div id="gTab_beneficiaries" class="vd-tab">
+                <h3 class="section-title">Beneficiary Demographics</h3>
+                <div class="analytics-grid" id="govtBenCards">
+                    <!-- JS fills this -->
+                </div>
+            </div>
+
+            <!-- TAB: ANALYTICS -->
+            <div id="gTab_analytics" class="vd-tab">
+                <div class="analytics-grid">
+                    <div class="analytics-card glass">
+                        <h4>Supply vs Distribution</h4>
+                        <div class="bar-chart" id="govtSupplyBars">
+                            <!-- JS fills -->
+                        </div>
+                    </div>
+                    <div class="analytics-card glass">
+                        <h4>Overall Distribution Breakdown</h4>
+                        <div class="donut-stats" id="govtDistDonut">
+                            <!-- JS fills -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: ALERTS -->
+            <div id="gTab_alerts" class="vd-tab">
+                <h3 class="section-title">Recent Alerts & Reports</h3>
+                <div id="govtAlertsList" style="display:flex; flex-direction:column; gap:12px;">
+                    <!-- JS fills -->
+                </div>
+            </div>
+
         </div>
     </div>
 
     <script src="js/app.js"></script>
     <script src="js/vendor.js"></script>
+    <script src="js/notifications.js"></script>
     <script src="js/landing.js"></script>
 </body>
 

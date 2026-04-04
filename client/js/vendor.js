@@ -5,7 +5,7 @@
 
 /* ========== VENDOR DATA MODEL ========== */
 const mockVendorAccounts = {
-    'FPS-KA-001': { password: 'vendor123', name: 'Ramesh Sharma', shopName: 'Sharma Fair Price Shop', location: '12, MG Road, Jayanagar', phone: '9876543210' },
+    'FPS-KA-001': { password: '123456', name: 'Ramesh Sharma', shopName: 'Sharma Fair Price Shop', location: '12, MG Road, Jayanagar', phone: '9876543210' },
     'FPS-KA-002': { password: 'vendor456', name: 'Sunil Gupta', shopName: 'Gupta Ration Depot', location: '45, 5th Cross, Koramangala', phone: '9876543211' },
     'FPS-KA-003': { password: 'vendor789', name: 'Dinesh Patel', shopName: 'Patel PDS Outlet', location: '78, 2nd Main, Indiranagar', phone: '9876543212' },
     'FPS-KA-004': { password: 'vendor321', name: 'Venkat Reddy', shopName: 'Reddy Distribution Centre', location: '23, Ring Road, BTM Layout', phone: '9876543213' }
@@ -45,36 +45,39 @@ let vendorFeedbacks = [];
 let fraudAlerts = [];
 
 /* ========== VENDOR AUTHENTICATION ========== */
-function validateVendorLogin() {
+function sendVendorOtp() {
     const vid = document.getElementById('vendorIdInput').value.trim().toUpperCase();
-    const pwd = document.getElementById('vendorPwdInput').value.trim();
-    const msgEl = document.getElementById('vendorLoginMsg');
 
-    if (!vid || !pwd) {
-        msgEl.textContent = 'Please enter Vendor ID and Password';
-        msgEl.className = 'message error'; msgEl.classList.remove('hidden'); return;
+    if (!vid) {
+        showMessage('Vendor ID cannot be empty', 'error');
+        return;
     }
     const acct = mockVendorAccounts[vid];
-    if (!acct || acct.password !== pwd) {
-        msgEl.textContent = 'Invalid Vendor ID or Password';
-        msgEl.className = 'message error'; msgEl.classList.remove('hidden'); return;
+    if (!acct) {
+        showMessage('Invalid Vendor ID', 'error');
+        return;
     }
-    // Success
-    vendorState.loggedIn = true;
+    
     vendorState.vendorId = vid;
     vendorState.vendor = acct;
-    hideAllViews();
-    document.getElementById('vendorDashView').classList.add('active');
-    bootVendorDashboard();
+
+    // Use the shared OTP generator (assumes generatedOTP is globally accessible from app.js)
+    generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpSec = document.getElementById('otpSection');
+    otpSec.classList.remove('hidden');
+    const hint = document.getElementById('otpHint');
+    hint.textContent = `Demo OTP: ${generatedOTP}`;
+    setTimeout(() => { hint.textContent = 'OTP sent to your registered mobile number'; }, 5000);
+    showMessage('OTP sent successfully!', 'success');
 }
 
 /* ========== DASHBOARD BOOT ========== */
 function bootVendorDashboard() {
     const v = vendorState.vendor;
-    document.getElementById('vdShopName').textContent = v.shopName;
-    document.getElementById('vdVendorName').textContent = v.name;
-    document.getElementById('vdVendorId').textContent = vendorState.vendorId;
-    document.getElementById('vdLocation').textContent = v.location;
+    const header = document.getElementById('vdShopNameHeader');
+    if (header) {
+        header.textContent = `${v.shopName} (${vendorState.vendorId})`;
+    }
 
     // Reset state
     tokenQueue = [];
@@ -85,6 +88,9 @@ function bootVendorDashboard() {
     switchVendorTab('queue');
     startRealTimeSimulation();
     renderAIPredictions();
+
+    // Initialize vendor notifications
+    if (typeof initVendorNotifications === 'function') initVendorNotifications();
 }
 
 function resetStock() {
@@ -99,10 +105,11 @@ function resetStock() {
 /* ========== TAB SWITCHING ========== */
 function switchVendorTab(tab) {
     vendorState.activeTab = tab;
-    document.querySelectorAll('.vd-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('#vendorDashView .vd-tab').forEach(t => t.classList.remove('active'));
     document.getElementById('vdTab_' + tab).classList.add('active');
-    document.querySelectorAll('.vd-nav-btn').forEach(b => b.classList.remove('active'));
-    document.querySelector(`[data-vtab="${tab}"]`).classList.add('active');
+    document.querySelectorAll('#vendorDashView .vd-nav-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.querySelector(`#vendorDashView [data-vtab="${tab}"]`);
+    if (btn) btn.classList.add('active');
 
     if (tab === 'queue') renderTokenQueue();
     else if (tab === 'stock') renderStockPanel();
@@ -173,17 +180,35 @@ function renderTokenQueue() {
     const container = document.getElementById('vdQueueList');
     container.innerHTML = '';
 
-    // Active (serving) tokens first
-    tokenQueue.filter(t => t.status === 'serving').forEach(t => container.appendChild(createTokenCard(t)));
-    // Pending tokens
-    tokenQueue.filter(t => t.status === 'pending').forEach(t => container.appendChild(createTokenCard(t)));
+    if (tokenQueue.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <div class="empty-state-title">No tokens in queue</div>
+                <div class="empty-state-desc">Waiting for citizens to book slots. New tokens will appear here in real-time.</div>
+            </div>`;
+    } else {
+        // Active (serving) tokens first
+        tokenQueue.filter(t => t.status === 'serving').forEach(t => container.appendChild(createTokenCard(t)));
+        // Pending tokens
+        tokenQueue.filter(t => t.status === 'pending').forEach(t => container.appendChild(createTokenCard(t)));
+    }
 
     // Served list (recent)
     const servedContainer = document.getElementById('vdServedList');
     servedContainer.innerHTML = '';
-    servedTokens.slice(-5).reverse().forEach(t => {
-        servedContainer.innerHTML += `<div class="served-row"><span>${t.id}</span><span>${t.citizen}</span><span>${t.memberCount} members</span><span class="status-done">✅ ${t.servedAt}</span></div>`;
-    });
+    if (servedTokens.length === 0) {
+        servedContainer.innerHTML = `
+            <div class="empty-state" style="padding: 24px;">
+                <div class="empty-state-icon">✅</div>
+                <div class="empty-state-title">No tokens served yet</div>
+                <div class="empty-state-desc">Served tokens will appear here.</div>
+            </div>`;
+    } else {
+        servedTokens.slice(-5).reverse().forEach(t => {
+            servedContainer.innerHTML += `<div class="served-row"><span>${t.id}</span><span>${t.citizen}</span><span>${t.memberCount} members</span><span class="status-done">✅ ${t.servedAt}</span></div>`;
+        });
+    }
 }
 
 function createTokenCard(token) {
@@ -259,6 +284,11 @@ function markTokenServed(tokenId) {
 
     // Citizen notification simulation
     showVendorToast(`✅ Token ${tokenId} served — ${token.citizen} notified`, 'success');
+
+    // Fire notification to citizen
+    if (typeof notifOnTokenServed === 'function') {
+        notifOnTokenServed(tokenId, token.citizen);
+    }
 }
 
 function skipToken(tokenId) {
@@ -341,6 +371,11 @@ function addStockItem() {
     renderStockPanel();
     renderAIPredictions();
     showVendorToast(`📦 Added ${qty} ${vendorStock[item].unit} of ${item}`, 'success');
+
+    // Fire notification to citizen & government
+    if (typeof notifOnStockUpdate === 'function') {
+        notifOnStockUpdate(item, `${qty} ${vendorStock[item].unit}`, vendorState.vendor?.shopName || 'FPS');
+    }
 }
 
 function checkStockAlerts() {
@@ -446,7 +481,14 @@ function simulateNewToken() {
     };
     tokenQueue.push(token);
     playTokenSound();
-    if (vendorState.activeTab === 'queue') renderTokenQueue();
+    if (vendorState.activeTab === 'queue') {
+        renderTokenQueue();
+        // Flash the new token card
+        setTimeout(() => {
+            const el = document.getElementById('token_' + token.id);
+            if (el) el.classList.add('token-new');
+        }, 50);
+    }
     showVendorToast(`🔔 New token: ${token.id} — ${token.citizen}`, 'info');
 }
 
@@ -472,9 +514,8 @@ function logFraud(type, message) {
     showVendorToast(`🚨 Anomaly detected: ${message}`, 'error');
 }
 
-/* ========== VENDOR FEEDBACK ========== */
+/* ========== VENDOR FEEDBACK & DELAYS ========== */
 function renderFeedbackPanel() {
-    document.getElementById('vdFbShopId').textContent = vendorState.vendorId;
     // Daily summary
     const summary = document.getElementById('vdDailySummary');
     const totalServed = servedTokens.length;
@@ -485,6 +526,24 @@ function renderFeedbackPanel() {
         <div class="summary-row"><span>Average Service Time:</span><strong>~${totalServed > 0 ? Math.floor(3 + Math.random() * 5) : 0} min</strong></div>
         <div class="summary-row"><span>Stock Utilization:</span><strong>${Math.round(Object.keys(vendorStock).reduce((s, k) => s + (vendorStock[k].distributed / Math.max(1, vendorStock[k].received)) * 100, 0) / Object.keys(vendorStock).length)}%</strong></div>`;
 }
+
+function reportDelay() {
+    const duration = document.getElementById('vdDelayDuration').value;
+    const reason = document.getElementById('vdDelayReason').value;
+    const message = document.getElementById('vdDelayMessage').value;
+
+    console.log('Reporting delay:', { vendorId: vendorState.vendorId, duration, reason, message });
+    showVendorToast(`✅ Delay reported. All citizens in queue notified.`, 'success');
+
+    // Fire notification to citizen & government
+    if (typeof notifOnVendorDelay === 'function') {
+        notifOnVendorDelay(vendorState.vendor?.shopName || 'FPS', duration, reason);
+    }
+    
+    // Clear form
+    document.getElementById('vdDelayMessage').value = '';
+}
+
 
 function submitVendorFeedback() {
     const month = document.getElementById('vdFbMonth').value;
@@ -533,5 +592,5 @@ function vendorLogout() {
     vendorState.vendorId = null;
     vendorState.vendor = null;
     hideAllViews();
-    document.getElementById('roleView').classList.add('active');
+    document.getElementById('landingView').classList.add('active');
 }
